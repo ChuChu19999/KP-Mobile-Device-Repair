@@ -18,4 +18,12 @@ export const axiosInstance = axios.create({
     });
     return searchParams.toString();
   },
+  validateStatus: code => code >= 200 && code < 300,
+});
+
+axiosInstance.interceptors.response.use(response => {
+  if (response.status === 204 || response.status === 205) {
+    response.data = undefined;
+  }
+  return response;
 });

@@ -30,6 +30,8 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: #bdbfc1 1px solid;
+  padding: 12px 20px;
+  box-sizing: border-box;
 }
 
 .layout-wrapper .header-text {
@@ -39,12 +41,13 @@
   font-size: 16px;
   letter-spacing: 0.01em;
   color: #000000;
-  margin: 10px;
+  margin: 0;
 }
 
 .layout-wrapper .header-settings {
   cursor: pointer;
-  margin-right: 10px;
+  margin-right: 0;
+  flex-shrink: 0;
 }
 
 .layout-wrapper .content {
@@ -56,6 +59,7 @@
   height: 0;
   box-sizing: border-box;
   position: relative;
+  padding: 16px 20px 20px;
 }
 
 .layout-wrapper .content.loading-active {

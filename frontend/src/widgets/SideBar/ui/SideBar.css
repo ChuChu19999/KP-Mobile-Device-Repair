@@ -1,5 +1,6 @@
 .sidebar-wrapper {
   height: 100vh;
+  overflow-x: hidden;
   overflow-y: hidden;
   display: flex;
   flex-direction: column;
@@ -142,27 +143,6 @@
   transition: all 0.2s ease-in-out;
 }
 
-.sidebar-wrapper .user-name {
-  flex: 1;
-  font-family: 'HeliosCondC';
-  font-size: 15px;
-  padding-left: 10px;
-  margin: 0;
-  transition: all 0.2s ease;
-}
-
-.sidebar-wrapper.collapsed .user-name {
-  opacity: 0;
-  width: 0;
-  transition: all 0.05s linear;
-}
-
-.sidebar-wrapper:not(.collapsed) .user-name {
-  opacity: 1;
-  width: auto;
-  transition: all 0.2s ease;
-}
-
 .sidebar-wrapper a.menu-item {
   transition: 0.3s;
   text-decoration: none;
@@ -227,12 +207,22 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
+  gap: 6px;
   flex-direction: row;
-  padding: 20px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 12px 8px;
   border-top: 1px solid #bdbfc1;
   transition: all 0.4s ease;
-  height: 75px;
-  box-sizing: border-box;
+  min-height: 64px;
+  overflow-x: hidden;
+}
+
+.sidebar-wrapper.collapsed .user {
+  justify-content: center;
+  min-height: 56px;
+  padding: 12px;
 }
 
 .sidebar-wrapper .user-icon {
@@ -241,27 +231,28 @@
 }
 
 .sidebar-wrapper .user-name {
+  flex: 1 1 0;
   position: relative;
   font-family: 'HeliosCondC';
-  font-size: 15px;
+  font-size: 14px;
   margin: 0;
+  padding: 0;
   overflow: hidden;
-  word-wrap: break-word;
-  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+  display: block;
+  min-width: 0;
 }
 
 .sidebar-wrapper:not(.collapsed) .user-name {
-  max-width: 120px;
-  min-width: 120px;
   opacity: 1;
   visibility: visible;
   transform: translateX(0);
   transition:
     opacity 0.2s ease-in-out 0.3s,
     visibility 0.2s ease-in-out 0.3s,
-    transform 0.2s ease-in-out 0.3s,
-    max-width 0.2s ease-in-out 0.3s,
-    min-width 0.2s ease-in-out 0.3s;
+    transform 0.2s ease-in-out 0.3s;
 }
 
 .sidebar-wrapper.collapsed .user-name {
@@ -305,6 +296,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .sidebar-wrapper.collapsed .footer {
@@ -312,7 +305,8 @@
 }
 
 .sidebar-wrapper:not(.collapsed) .footer {
-  align-items: flex-end;
+  align-items: stretch;
+  width: 100%;
 }
 
 .sidebar-wrapper .logo-container {
@@ -359,4 +353,24 @@
 
 .submenu-margin-expanded {
   margin-left: 200px;
+}
+
+.sidebar-wrapper .sidebar-logout {
+  margin: 0 0 0 auto;
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sidebar-wrapper .sidebar-logout:hover {
+  background: rgba(255, 255, 255, 0.12);
 }

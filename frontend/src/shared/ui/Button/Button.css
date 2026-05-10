@@ -2,11 +2,15 @@
   font-family: 'HeliosCondC';
 }
 
-.button-wrapper .ant-btn-color-dangerous {
-  color: #ff4d07;
+/* Сплошная danger (primary): белый текст на красном фоне antd */
+.button-wrapper .ant-btn.ant-btn-primary.ant-btn-dangerous,
+.button-wrapper .ant-btn.ant-btn-variant-solid.ant-btn-color-dangerous {
+  color: #ffffff;
 }
 
-.button-wrapper .ant-btn-color-dangerous .ant-btn-variant-outlined {
+/* Контурная danger — акцентная обводка и текст */
+.button-wrapper .ant-btn-color-dangerous.ant-btn-variant-outlined {
+  color: #ff4d07;
   border-color: #ff4d07;
 }
 

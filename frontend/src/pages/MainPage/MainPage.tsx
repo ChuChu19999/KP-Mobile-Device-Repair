@@ -1,6 +1,6 @@
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { Player } from '@lottiefiles/react-lottie-player';
-import { BiUser } from 'react-icons/bi';
+import { BiReceipt, BiUser } from 'react-icons/bi';
 import packageJson from '../../../package.json';
 import MobileDevAnimation from '../../shared/assets/animations/mobile_dev.json';
 import Bubble from '../../shared/ui/Bubble/Bubble';
@@ -10,12 +10,21 @@ import './MainPage.css';
 
 interface MainPageContext {
   minimize?: boolean;
-  isAdmin?: boolean;
+  role?: 'admin' | 'master' | 'reception' | null;
 }
 
 function MainPage() {
-  const { minimize, isAdmin } = (useOutletContext() as MainPageContext) || {};
+  const { minimize, role } = (useOutletContext() as MainPageContext) || {};
   const navigate = useNavigate();
+
+  const roleLabel =
+    role === 'admin'
+      ? 'Администратор'
+      : role === 'master'
+        ? 'Мастер'
+        : role === 'reception'
+          ? 'Приёмщик'
+          : null;
 
   return (
     <div className="main-page-wrapper">
@@ -27,19 +36,26 @@ function MainPage() {
             <div className="welcome-text-content">
               <div className="welcome-bubbles">
                 <Bubble text={`Версия ${packageJson.version}`} color="#619BEF" textColor="#fff" />
-                {isAdmin && <Bubble text="Администратор" color="#1677ff" textColor="#fff" />}
+                {roleLabel && <Bubble text={roleLabel} color="#1677ff" textColor="#fff" />}
               </div>
-              <h1 className="welcome-title">Starter Kit</h1>
+              <h1 className="welcome-title">Ремонт мобильных устройств</h1>
               <p className="welcome-subtitle">
-                Базовый шаблон для создания приложений на React и FastAPI
+                Управление клиентами, устройствами, заявками и прайсом.
               </p>
               <div className="welcome-actions">
                 <Button
                   type="primary"
-                  onClick={() => navigate('/components')}
+                  onClick={() => navigate('/clients')}
                   icon={<BiUser size={18} />}
                 >
-                  Компоненты
+                  Клиенты
+                </Button>
+                <Button
+                  type="primary"
+                  onClick={() => navigate('/orders')}
+                  icon={<BiReceipt size={18} />}
+                >
+                  Заявки
                 </Button>
               </div>
             </div>

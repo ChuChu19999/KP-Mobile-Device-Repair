@@ -2,12 +2,15 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BiChevronsRight, BiUser } from 'react-icons/bi';
 import { routersData } from '../../../app/data';
+import ConfirmationModal from '../../../entities/ConfirmationModal/ui/ConfirmationModal';
 import logoImage from '../../../shared/assets/logo/logo.png';
+import type { UserRole } from '../../../shared/model/stores/auth-store';
 import './SideBar.css';
 
 interface SideBarProps {
   username: string;
-  isAdmin: boolean;
+  userRole: UserRole | null;
+  onLogout: () => void;
   onMinimizeChange?: (value: boolean) => void;
 }
 
@@ -18,6 +21,7 @@ type RouterItem = {
   element: React.ReactElement;
   children?: RouterItem[];
   doNotShowChildrenInSideBar?: boolean;
+  roles?: UserRole[];
 };
 
 interface SideBarMenuItemsProps {
@@ -57,11 +61,11 @@ const SideBarMenuItems = ({
     {items.map(item => {
       const currentPath = `${parentPath}${item.path}`;
       const isOpen = openSubmenus.includes(currentPath);
-      const isCurrentPath =
-        ((!openSubmenus.length || level !== 0) &&
-          (pathname === currentPath ||
-            (currentPath === '/users' && pathname.startsWith('/user-cabinet/')))) ||
-        isOpen;
+      const matchesRoute =
+        pathname === currentPath ||
+        (currentPath !== '/' && pathname.startsWith(`${currentPath}/`)) ||
+        (currentPath === '/users' && pathname.startsWith('/user-cabinet/'));
+      const isCurrentPath = ((!openSubmenus.length || level !== 0) && matchesRoute) || isOpen;
 
       const openSubmenu = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -138,8 +142,9 @@ const SideBarMenuItems = ({
   </>
 );
 
-const SideBar = ({ username, isAdmin, onMinimizeChange }: SideBarProps) => {
+const SideBar = ({ username, userRole, onLogout, onMinimizeChange }: SideBarProps) => {
   const [minimize, setMinimize] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [openSubmenus, setOpenSubmenus] = useState<string[]>([]);
   const buttonRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -153,9 +158,12 @@ const SideBar = ({ username, isAdmin, onMinimizeChange }: SideBarProps) => {
     return segments.length > 0 ? `/${segments[0]}` : '/';
   }, []);
 
-  const allowedRoutes = isAdmin
-    ? routersData
-    : routersData.filter(route => route.path === '/' || route.path === '/help');
+  const allowedRoutes = routersData.filter(route => {
+    if (!route.roles?.length) {
+      return true;
+    }
+    return userRole ? route.roles.includes(userRole) : false;
+  });
 
   const toggleSubmenu = useCallback(
     (path: string, level = 0) => {
@@ -206,82 +214,107 @@ const SideBar = ({ username, isAdmin, onMinimizeChange }: SideBarProps) => {
   };
 
   return (
-    <div ref={buttonRef} className={`sidebar-wrapper ${minimize ? 'collapsed' : ''}`}>
-      <div className="content">
-        <div className="logo-container">
-          <img
-            src={logoImage}
-            alt="Starter Kit"
-            className={`sidebar-logo ${minimize ? 'collapsed' : ''}`}
-            role="button"
-            tabIndex={0}
-            onClick={() => {
-              const currentBasePath = getBasePath(location.pathname);
-              const search = currentBasePath === '/' ? location.search : '';
-              navigate({ pathname: '/', search }, { replace: true });
-            }}
-            onKeyDown={e => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
+    <>
+      <div ref={buttonRef} className={`sidebar-wrapper ${minimize ? 'collapsed' : ''}`}>
+        <div className="content">
+          <div className="logo-container">
+            <img
+              src={logoImage}
+              alt="Сервис ремонта мобильных устройств"
+              className={`sidebar-logo ${minimize ? 'collapsed' : ''}`}
+              role="button"
+              tabIndex={0}
+              onClick={() => {
                 const currentBasePath = getBasePath(location.pathname);
                 const search = currentBasePath === '/' ? location.search : '';
                 navigate({ pathname: '/', search }, { replace: true });
+              }}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  const currentBasePath = getBasePath(location.pathname);
+                  const search = currentBasePath === '/' ? location.search : '';
+                  navigate({ pathname: '/', search }, { replace: true });
+                }
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.opacity = '0.8';
+                e.currentTarget.style.transform = 'scale(1.03)';
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.opacity = '1';
+                e.currentTarget.style.transform = 'scale(1)';
+              }}
+            />
+          </div>
+
+          <ul className="sidebar">
+            <SideBarMenuItems
+              items={allowedRoutes}
+              level={0}
+              parentPath=""
+              openSubmenus={openSubmenus}
+              pathname={location.pathname}
+              search={location.search}
+              minimize={minimize}
+              getBasePath={getBasePath}
+              toggleSubmenu={toggleSubmenu}
+              openLocationSubmenus={openLocationSubmenus}
+              navigate={navigate}
+              setOpenSubmenus={setOpenSubmenus}
+              setMinimize={setMinimize}
+              buttonRef={buttonRef}
+            />
+          </ul>
+        </div>
+
+        <div className="footer">
+          <span
+            role="button"
+            tabIndex={0}
+            className="arrowButton"
+            onClick={toggleMenu}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleMenu();
               }
             }}
-            onMouseEnter={e => {
-              e.currentTarget.style.opacity = '0.8';
-              e.currentTarget.style.transform = 'scale(1.03)';
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.opacity = '1';
-              e.currentTarget.style.transform = 'scale(1)';
-            }}
-          />
-        </div>
+          >
+            <BiChevronsRight size={25} />
+          </span>
 
-        <ul className="sidebar">
-          <SideBarMenuItems
-            items={allowedRoutes}
-            level={0}
-            parentPath=""
-            openSubmenus={openSubmenus}
-            pathname={location.pathname}
-            search={location.search}
-            minimize={minimize}
-            getBasePath={getBasePath}
-            toggleSubmenu={toggleSubmenu}
-            openLocationSubmenus={openLocationSubmenus}
-            navigate={navigate}
-            setOpenSubmenus={setOpenSubmenus}
-            setMinimize={setMinimize}
-            buttonRef={buttonRef}
-          />
-        </ul>
-      </div>
+          <div className="user">
+            <BiUser className="user-icon" size={25} />
 
-      <div className="footer">
-        <span
-          role="button"
-          tabIndex={0}
-          className="arrowButton"
-          onClick={toggleMenu}
-          onKeyDown={e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              toggleMenu();
-            }
-          }}
-        >
-          <BiChevronsRight size={25} />
-        </span>
-
-        <div className="user">
-          <BiUser className="user-icon" size={25} />
-
-          {!minimize && username && <p className="user-name">{username}</p>}
+            {!minimize && username && (
+              <>
+                <p className="user-name">{username}</p>
+                <button
+                  type="button"
+                  className="sidebar-logout"
+                  onClick={() => setLogoutConfirmOpen(true)}
+                >
+                  Выход
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+      <ConfirmationModal
+        open={logoutConfirmOpen}
+        title="Выйти из системы?"
+        message="Завершить сеанс и очистить сохранённые данные входа?"
+        confirmText="Выйти"
+        cancelText="Отмена"
+        onCancel={() => setLogoutConfirmOpen(false)}
+        onConfirm={() => {
+          setLogoutConfirmOpen(false);
+          onLogout();
+        }}
+      />
+    </>
   );
 };
 

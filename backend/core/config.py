@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     DEBUG: bool = False
 
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 480
+
     DATABASE_URL: str
     POSTGRES_DB_SCHEMA: str = ""
 

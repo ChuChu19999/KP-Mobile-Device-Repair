@@ -1,5 +1,5 @@
 from typing import Generic, TypeVar
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 T = TypeVar("T")
 
@@ -7,11 +7,10 @@ T = TypeVar("T")
 class PaginatedResponse(BaseModel, Generic[T]):
     """Универсальная схема для пагинированных ответов."""
 
+    model_config = ConfigDict(from_attributes=True)
+
     items: list[T]
     total: int
     page: int
     page_size: int
     total_pages: int
-
-    class Config:
-        from_attributes = True

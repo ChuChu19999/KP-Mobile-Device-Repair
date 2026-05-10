@@ -11,6 +11,8 @@ interface ConfirmationModalProps {
   onConfirm: () => void;
   onCancel: () => void;
   confirmButtonColor?: string;
+  /** Опасное действие (красная кнопка подтверждения). */
+  confirmDanger?: boolean;
   style?: React.CSSProperties;
   modalWidth?: '450' | '550' | '1000';
 }
@@ -24,8 +26,9 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   onConfirm,
   onCancel,
   confirmButtonColor,
+  confirmDanger = false,
   style,
-  modalWidth,
+  modalWidth = '450',
 }) => {
   if (!open) return null;
 
@@ -38,6 +41,8 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       onSave={onConfirm}
       saveButtonText={confirmText}
       saveButtonColor={confirmButtonColor}
+      saveDanger={confirmDanger}
+      bodyContentClassName="modal-body--center"
       showEditButton={false}
       editable={false}
       style={style}

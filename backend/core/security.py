@@ -1,73 +1,58 @@
-import functools
-import inspect
-from typing import Callable, Optional
-from fastapi import Depends, Security
+from typing import Annotated, Optional
+import jwt
+from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from core.logger import logger
-from utils.current_user import set_current_user
+from jwt.exceptions import InvalidTokenError
+from core.config import settings
+from schemas.auth import TokenUser
+from schemas.enums import UserRole
 
-security_optional = HTTPBearer(auto_error=False)
-
-MOCK_USER_TOKEN = {
-    "hashSnils": "e1cee128188b77f382eec32ca80494e6",
-    "fullName": "Тест",
-}
+security_bearer = HTTPBearer(auto_error=False)
 
 
-async def verify_token(
-    credentials: Optional[HTTPAuthorizationCredentials] = Security(security_optional),
-) -> dict:
-    """Текущий пользователь без внешнего IdP: заглушка для разработки."""
-    if credentials and credentials.credentials:
-        logger.debug("Authorization header передан, содержимое JWT не проверяется.")
-    return MOCK_USER_TOKEN.copy()
-
-
-async def get_current_user(decoded_token: dict = Security(verify_token)) -> dict:
-    """Получение информации о текущем пользователе из токена."""
-    full_name = decoded_token.get("fullName") or ""
-    hsnils = decoded_token.get("hashSnils") or ""
-    if full_name and hsnils:
-        set_current_user(full_name, hsnils)
-    return decoded_token
-
-
-def IsAuthenticated(func: Callable) -> Callable:
-    """Декоратор для защиты эндпоинтов авторизацией."""
-    sig = inspect.signature(func)
-    params = list(sig.parameters.values())
-
-    has_decoded_token = any(p.name == "decoded_token" for p in params)
-
-    if not has_decoded_token:
-        params.append(
-            inspect.Parameter(
-                "decoded_token",
-                inspect.Parameter.KEYWORD_ONLY,
-                default=Depends(get_current_user),
-                annotation=dict,
-            )
+async def get_current_token_user(
+    credentials: Annotated[
+        Optional[HTTPAuthorizationCredentials],
+        Security(security_bearer),
+    ],
+) -> TokenUser:
+    """Извлекает и проверяет JWT, возвращает роль и идентификатор пользователя."""
+    if credentials is None or not credentials.credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Требуется авторизация.",
+            headers={"WWW-Authenticate": "Bearer"},
         )
-        new_sig = sig.replace(parameters=params)
-    else:
-        new_sig = sig
+    token = credentials.credentials
+    try:
+        payload = jwt.decode(
+            token,
+            settings.SECRET_KEY,
+            algorithms=[settings.JWT_ALGORITHM],
+        )
+        return TokenUser(
+            id=payload["sub"],
+            email=payload["email"],
+            full_name=payload["full_name"],
+            role=UserRole(payload["role"]),
+        )
+    except (InvalidTokenError, KeyError, ValueError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Недействительный или просроченный токен.",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
 
-    @functools.wraps(func)
-    async def wrapper(*args, **kwargs):
-        decoded_token = None
-        if has_decoded_token and "decoded_token" in kwargs:
-            decoded_token = kwargs.get("decoded_token")
-        elif not has_decoded_token and "decoded_token" in kwargs:
-            decoded_token = kwargs.get("decoded_token")
-            kwargs.pop("decoded_token", None)
 
-        if decoded_token:
-            full_name = decoded_token.get("fullName") or ""
-            hsnils = decoded_token.get("hashSnils") or ""
-            if full_name and hsnils:
-                set_current_user(full_name, hsnils)
+def require_roles(*roles: UserRole):
+    """Зависимость FastAPI: доступ только для указанных ролей."""
 
-        return await func(*args, **kwargs)
+    async def _checker(user: TokenUser = Depends(get_current_token_user)) -> TokenUser:
+        if user.role not in roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Недостаточно прав для выполнения операции.",
+            )
+        return user
 
-    wrapper.__signature__ = new_sig
-    return wrapper
+    return _checker

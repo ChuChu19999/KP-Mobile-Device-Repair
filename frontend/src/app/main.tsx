@@ -1,6 +1,7 @@
 // Полифилл Web Crypto API для окружений без crypto.subtle (HTTP за пределами localhost).
 import { Crypto } from '@peculiar/webcrypto';
 import '@ant-design/v5-patch-for-react-19';
+import '../shared/assets/fonts/fonts.css';
 import './index.css';
 import { createRoot } from 'react-dom/client';
 import App from './App';

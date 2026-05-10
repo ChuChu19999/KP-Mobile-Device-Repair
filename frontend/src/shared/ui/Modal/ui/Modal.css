@@ -128,7 +128,7 @@
 .modal-wrapper .body-content {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   justify-content: flex-start;
   width: 100%;
   margin-bottom: 30px;
@@ -139,6 +139,24 @@
   overflow-x: hidden;
   flex: 1;
   min-height: 0;
+}
+
+.modal-wrapper .body-content.modal-body--center {
+  align-items: center;
+  text-align: center;
+}
+
+.modal-wrapper .body-content .ant-form {
+  width: 100%;
+  align-self: stretch;
+}
+
+.modal-wrapper .body-content .ant-form-item .ant-select {
+  width: 100%;
+}
+
+.modal-wrapper .body-content .ant-input-textarea {
+  font-family: 'HeliosCondC', sans-serif;
 }
 
 .modal-wrapper .body-content p,

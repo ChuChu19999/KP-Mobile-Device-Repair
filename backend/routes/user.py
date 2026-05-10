@@ -1,38 +1,12 @@
 from fastapi import APIRouter, Depends
-from core.security import get_current_user
+from core.security import get_current_token_user
+from schemas.auth import TokenUser
 from schemas.user import UserResponse
-from services.user import get_user_from_token
+from services.user_profile_service import build_user_response
 
-router = APIRouter()
+router = APIRouter(prefix="/user", tags=["user"])
 
 
-@router.get(
-    "/me/",
-    response_model=UserResponse,
-    summary="Получение информации о текущем пользователе",
-    description=(
-        "Возвращает информацию о текущем авторизованном пользователе на основе JWT токена. "
-        "Извлекает данные пользователя из токена, включая hashSnils и другие атрибуты."
-    ),
-    responses={
-        200: {
-            "description": "Информация о пользователе успешно получена",
-            "content": {
-                "application/json": {
-                    "example": {
-                        "hashSnils": "e1cee128188b77f382eec32ca80494e6",
-                        "username": "user@example.com",
-                    }
-                }
-            },
-        },
-        401: {"description": "Токен отсутствует или невалидный"},
-    },
-)
-async def get_current_user_info(decoded_token: dict = Depends(get_current_user)):
-    """
-    Получение информации о текущем пользователе из JWT токена.
-
-    Требует валидный JWT токен в заголовке X-API-KEY.
-    """
-    return get_user_from_token(decoded_token)
+@router.get("/me/", response_model=UserResponse, summary="Текущий пользователь")
+async def get_me(user: TokenUser = Depends(get_current_token_user)):
+    return await build_user_response(user.id)

@@ -59,3 +59,7 @@ Thumbs.db
 .npm/
 .eslintcache
 __pycache__/
+
+# Локальный клиент
+local/venv/
+local/.env

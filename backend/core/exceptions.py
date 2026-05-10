@@ -1,5 +1,7 @@
-from fastapi import HTTPException, Request, status
+import asyncpg.exceptions
+from fastapi import Request, status
 from fastapi.exceptions import RequestValidationError
+from core.config import settings
 from core.logger import logger
 from core.responses import ORJSONResponse
 
@@ -56,4 +58,33 @@ async def business_logic_exception_handler(
     return ORJSONResponse(
         status_code=exc.status_code,
         content={"detail": exc.message},
+    )
+
+
+async def unhandled_exception_handler(
+    request: Request, exc: Exception
+) -> ORJSONResponse:
+    """Формирует JSON 500 вместо «сырого» traceback — иначе браузер часто видит только ошибку CORS."""
+    if isinstance(exc, asyncpg.exceptions.UndefinedTableError):
+        logger.error(
+            "PostgreSQL: объект не найден для {} (проверьте schema.sql и POSTGRES_DB_SCHEMA): {}",
+            request.url.path,
+            exc,
+        )
+        detail = (
+            "В базе нет нужной таблицы или схемы. Выполните "
+            "`database/schema.sql` для базы из DATABASE_URL и убедитесь, что "
+            f"POSTGRES_DB_SCHEMA совпадает со скриптом (сейчас: «{settings.POSTGRES_DB_SCHEMA or 'не задано'}»)."
+        )
+        return ORJSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={"detail": detail},
+        )
+    logger.exception(f"Необработанное исключение для {request.url.path}")
+    detail_msg = "Внутренняя ошибка сервера."
+    if settings.DEBUG:
+        detail_msg = str(exc)
+    return ORJSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={"detail": detail_msg},
     )

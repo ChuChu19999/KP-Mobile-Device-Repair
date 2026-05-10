@@ -19,6 +19,12 @@ interface ModalProps {
   style?: React.CSSProperties;
   saveButtonText?: string;
   saveButtonColor?: string;
+  /** Опасное действие (красная кнопка сохранения/подтверждения). */
+  saveDanger?: boolean;
+  /** Состояние загрузки с родителя (например мутация формы); иначе используется внутренний индикатор. */
+  saveLoading?: boolean;
+  /** Дополнительный класс для области контента (например выравнивание текста подтверждения). */
+  bodyContentClassName?: string;
   onGenerate?: () => void;
   generateButtonText?: string;
   generateLoading?: boolean;
@@ -41,6 +47,9 @@ const Modal = ({
   style,
   saveButtonText = 'Сохранить',
   saveButtonColor,
+  saveDanger = false,
+  saveLoading: saveLoadingProp,
+  bodyContentClassName,
   onGenerate,
   generateButtonText = 'Сформировать протокол',
   generateLoading = false,
@@ -95,6 +104,11 @@ const Modal = ({
       return;
     }
 
+    if (type === 'save' && saveLoadingProp !== undefined) {
+      func();
+      return;
+    }
+
     setLoading({ loading: true, type });
 
     func();
@@ -140,7 +154,7 @@ const Modal = ({
         </div>
 
         <div className="body">
-          <div className="body-content">{children}</div>
+          <div className={`body-content ${bodyContentClassName || ''}`.trim()}>{children}</div>
 
           <div className="body-buttons">
             {extraButtons && <div className="body-buttons-extra">{extraButtons}</div>}
@@ -171,7 +185,12 @@ const Modal = ({
               )}
               {onSave && (
                 <Button
-                  loading={isLoading.loading && isLoading.type === 'save'}
+                  danger={saveDanger}
+                  loading={
+                    saveLoadingProp !== undefined
+                      ? saveLoadingProp
+                      : isLoading.loading && isLoading.type === 'save'
+                  }
                   title={saveButtonText}
                   type="primary"
                   buttonColor={saveButtonColor}

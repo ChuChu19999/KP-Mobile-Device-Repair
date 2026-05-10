@@ -1,14 +1,175 @@
 export namespace Schemas {
   // <Schemas>
-  export type UserResponse = Partial<{
-    personnel_number: string | null;
-    department_number: number | null;
+  export type UserRole = 'admin' | 'master' | 'reception';
+  export type AdminUserCreate = {
+    email: string;
+    password: string;
+    full_name: string;
+    role: UserRole;
+  };
+  export type ClientCreate = {
+    full_name: string;
+    phone: string;
+    email?: (string | null) | undefined;
+    note?: (string | null) | undefined;
+  };
+  export type ClientResponse = {
+    id: string;
+    full_name: string;
+    phone: string;
+    email?: (string | null) | undefined;
+    note?: (string | null) | undefined;
+    created_at: string;
+    updated_at: string;
+  };
+  export type ClientUpdate = Partial<{
     full_name: string | null;
-    ad_login: string | null;
+    phone: string | null;
     email: string | null;
-    hsnils: string | null;
-    is_staff: boolean;
+    note: string | null;
   }>;
+  export type DeviceCreate = {
+    client_id: string;
+    manufacturer: string;
+    model: string;
+    imei_or_serial: string;
+    intake_condition: string;
+  };
+  export type DeviceResponse = {
+    id: string;
+    client_id: string;
+    manufacturer: string;
+    model: string;
+    imei_or_serial: string;
+    intake_condition: string;
+    created_at: string;
+    updated_at: string;
+  };
+  export type DeviceUpdate = Partial<{
+    manufacturer: string | null;
+    model: string | null;
+    imei_or_serial: string | null;
+    intake_condition: string | null;
+  }>;
+  export type ValidationError = {
+    loc: Array<string | number>;
+    msg: string;
+    type: string;
+    input?: unknown | undefined;
+    ctx?: Record<string, unknown> | undefined;
+  };
+  export type HTTPValidationError = Partial<{ detail: Array<ValidationError> }>;
+  export type LoginRequest = { email: string; password: string };
+  export type OrderLineCreate = {
+    service_id: string;
+    quantity: number;
+    unit_price_rub: number | string;
+  };
+  export type OrderLineResponse = {
+    id: string;
+    order_id: string;
+    service_id: string;
+    service_name: string;
+    quantity: number;
+    unit_price_rub: string;
+    line_total_rub: string;
+    created_at: string;
+  };
+  export type PaginatedResponse_ClientResponse_ = {
+    items: Array<ClientResponse>;
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+  };
+  export type PaginatedResponse_DeviceResponse_ = {
+    items: Array<DeviceResponse>;
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+  };
+  export type RepairStatus = 'accepted' | 'in_diagnostics' | 'in_repair' | 'ready' | 'issued';
+  export type RepairOrderResponse = {
+    id: string;
+    client_id: string;
+    device_id: string;
+    intake_date: string;
+    status: RepairStatus;
+    problem_description?: (string | null) | undefined;
+    created_at: string;
+    updated_at: string;
+    client_name?: (string | null) | undefined;
+    client_phone?: (string | null) | undefined;
+    device_model?: (string | null) | undefined;
+  };
+  export type PaginatedResponse_RepairOrderResponse_ = {
+    items: Array<RepairOrderResponse>;
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+  };
+  export type ServiceResponse = {
+    id: string;
+    name: string;
+    price_rub: string;
+    created_at: string;
+    updated_at: string;
+  };
+  export type PaginatedResponse_ServiceResponse_ = {
+    items: Array<ServiceResponse>;
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+  };
+  export type UserResponse = {
+    id: string;
+    email: string;
+    full_name: string;
+    role: UserRole;
+    is_active: boolean;
+    created_at: string;
+    updated_at: string;
+    last_login_at?: (string | null) | undefined;
+  };
+  export type PaginatedResponse_UserResponse_ = {
+    items: Array<UserResponse>;
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+  };
+  export type RegisterRequest = { email: string; password: string; full_name: string };
+  export type RepairOrderCreate = {
+    client_id: string;
+    device_id: string;
+    intake_date: string;
+    problem_description?: (string | null) | undefined;
+  };
+  export type RepairOrderDetailResponse = {
+    id: string;
+    client_id: string;
+    device_id: string;
+    intake_date: string;
+    status: RepairStatus;
+    problem_description?: (string | null) | undefined;
+    created_at: string;
+    updated_at: string;
+    client_name?: (string | null) | undefined;
+    client_phone?: (string | null) | undefined;
+    device_model?: (string | null) | undefined;
+    lines?: Array<OrderLineResponse> | undefined;
+    total_rub?: string | undefined;
+  };
+  export type RepairOrderUpdate = Partial<{
+    status: RepairStatus | null;
+    problem_description: string | null;
+  }>;
+  export type ServiceCreate = { name: string; price_rub: number | string };
+  export type ServiceUpdate = Partial<{ name: string | null; price_rub: number | string | null }>;
+  export type TokenResponse = { access_token: string; token_type?: string | undefined };
 
   // </Schemas>
 }
@@ -16,12 +177,297 @@ export namespace Schemas {
 export namespace Endpoints {
   // <Endpoints>
 
-  export type get_Get_current_user_info_api_me__get = {
+  export type post_Register_api_auth_register__post = {
+    method: 'POST';
+    path: '/api/auth/register/';
+    requestFormat: 'json';
+    parameters: {
+      body: Schemas.RegisterRequest;
+    };
+    responses: { 201: Schemas.TokenResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type post_Login_api_auth_login__post = {
+    method: 'POST';
+    path: '/api/auth/login/';
+    requestFormat: 'json';
+    parameters: {
+      body: Schemas.LoginRequest;
+    };
+    responses: { 200: Schemas.TokenResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type get_Get_me_api_user_me__get = {
     method: 'GET';
-    path: '/api/me/';
+    path: '/api/user/me/';
     requestFormat: 'json';
     parameters: never;
-    responses: { 200: Schemas.UserResponse; 401: unknown };
+    responses: { 200: Schemas.UserResponse };
+  };
+  export type get_List_users_api_users__get = {
+    method: 'GET';
+    path: '/api/users/';
+    requestFormat: 'json';
+    parameters: {
+      query: Partial<{
+        page: number;
+        page_size: number;
+        sort_by: string | null;
+        sort_order: string | null;
+      }>;
+    };
+    responses: { 200: Schemas.PaginatedResponse_UserResponse_; 422: Schemas.HTTPValidationError };
+  };
+  export type post_Create_user_api_users__post = {
+    method: 'POST';
+    path: '/api/users/';
+    requestFormat: 'json';
+    parameters: {
+      body: Schemas.AdminUserCreate;
+    };
+    responses: { 200: Schemas.UserResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type get_List_clients_api_clients__get = {
+    method: 'GET';
+    path: '/api/clients/';
+    requestFormat: 'json';
+    parameters: {
+      query: Partial<{
+        page: number;
+        page_size: number;
+        sort_by: string | null;
+        sort_order: string | null;
+        search: string | null;
+        phone: string | null;
+      }>;
+    };
+    responses: { 200: Schemas.PaginatedResponse_ClientResponse_; 422: Schemas.HTTPValidationError };
+  };
+  export type post_Create_client_api_clients__post = {
+    method: 'POST';
+    path: '/api/clients/';
+    requestFormat: 'json';
+    parameters: {
+      body: Schemas.ClientCreate;
+    };
+    responses: { 200: Schemas.ClientResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type get_Get_client_api_clients__client_id___get = {
+    method: 'GET';
+    path: '/api/clients/{client_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { client_id: string };
+    };
+    responses: { 200: Schemas.ClientResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type patch_Update_client_api_clients__client_id___patch = {
+    method: 'PATCH';
+    path: '/api/clients/{client_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { client_id: string };
+
+      body: Schemas.ClientUpdate;
+    };
+    responses: { 200: Schemas.ClientResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type delete_Delete_client_api_clients__client_id___delete = {
+    method: 'DELETE';
+    path: '/api/clients/{client_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { client_id: string };
+    };
+    responses: { 204: unknown; 422: Schemas.HTTPValidationError };
+  };
+  export type get_List_devices_api_devices__get = {
+    method: 'GET';
+    path: '/api/devices/';
+    requestFormat: 'json';
+    parameters: {
+      query: Partial<{
+        page: number;
+        page_size: number;
+        sort_by: string | null;
+        sort_order: string | null;
+        client_id: string | null;
+        model_search: string | null;
+      }>;
+    };
+    responses: { 200: Schemas.PaginatedResponse_DeviceResponse_; 422: Schemas.HTTPValidationError };
+  };
+  export type post_Create_device_api_devices__post = {
+    method: 'POST';
+    path: '/api/devices/';
+    requestFormat: 'json';
+    parameters: {
+      body: Schemas.DeviceCreate;
+    };
+    responses: { 200: Schemas.DeviceResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type get_Get_device_api_devices__device_id___get = {
+    method: 'GET';
+    path: '/api/devices/{device_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { device_id: string };
+    };
+    responses: { 200: Schemas.DeviceResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type patch_Update_device_api_devices__device_id___patch = {
+    method: 'PATCH';
+    path: '/api/devices/{device_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { device_id: string };
+
+      body: Schemas.DeviceUpdate;
+    };
+    responses: { 200: Schemas.DeviceResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type delete_Delete_device_api_devices__device_id___delete = {
+    method: 'DELETE';
+    path: '/api/devices/{device_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { device_id: string };
+    };
+    responses: { 204: unknown; 422: Schemas.HTTPValidationError };
+  };
+  export type get_List_services_api_services__get = {
+    method: 'GET';
+    path: '/api/services/';
+    requestFormat: 'json';
+    parameters: {
+      query: Partial<{
+        page: number;
+        page_size: number;
+        sort_by: string | null;
+        sort_order: string | null;
+        name_search: string | null;
+      }>;
+    };
+    responses: {
+      200: Schemas.PaginatedResponse_ServiceResponse_;
+      422: Schemas.HTTPValidationError;
+    };
+  };
+  export type post_Create_service_api_services__post = {
+    method: 'POST';
+    path: '/api/services/';
+    requestFormat: 'json';
+    parameters: {
+      body: Schemas.ServiceCreate;
+    };
+    responses: { 200: Schemas.ServiceResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type get_Get_service_api_services__service_id___get = {
+    method: 'GET';
+    path: '/api/services/{service_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { service_id: string };
+    };
+    responses: { 200: Schemas.ServiceResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type patch_Update_service_api_services__service_id___patch = {
+    method: 'PATCH';
+    path: '/api/services/{service_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { service_id: string };
+
+      body: Schemas.ServiceUpdate;
+    };
+    responses: { 200: Schemas.ServiceResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type delete_Delete_service_api_services__service_id___delete = {
+    method: 'DELETE';
+    path: '/api/services/{service_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { service_id: string };
+    };
+    responses: { 204: unknown; 422: Schemas.HTTPValidationError };
+  };
+  export type get_List_orders_api_repair_orders__get = {
+    method: 'GET';
+    path: '/api/repair-orders/';
+    requestFormat: 'json';
+    parameters: {
+      query: Partial<{
+        page: number;
+        page_size: number;
+        sort_by: string | null;
+        sort_order: string | null;
+        status: Schemas.RepairStatus | null;
+        date_from: string | null;
+        date_to: string | null;
+        client_search: string | null;
+        device_model: string | null;
+      }>;
+    };
+    responses: {
+      200: Schemas.PaginatedResponse_RepairOrderResponse_;
+      422: Schemas.HTTPValidationError;
+    };
+  };
+  export type post_Create_order_api_repair_orders__post = {
+    method: 'POST';
+    path: '/api/repair-orders/';
+    requestFormat: 'json';
+    parameters: {
+      body: Schemas.RepairOrderCreate;
+    };
+    responses: { 200: Schemas.RepairOrderResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type get_Get_order_detail_api_repair_orders__order_id___get = {
+    method: 'GET';
+    path: '/api/repair-orders/{order_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { order_id: string };
+    };
+    responses: { 200: Schemas.RepairOrderDetailResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type patch_Update_order_api_repair_orders__order_id___patch = {
+    method: 'PATCH';
+    path: '/api/repair-orders/{order_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { order_id: string };
+
+      body: Schemas.RepairOrderUpdate;
+    };
+    responses: { 200: Schemas.RepairOrderResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type delete_Delete_order_api_repair_orders__order_id___delete = {
+    method: 'DELETE';
+    path: '/api/repair-orders/{order_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { order_id: string };
+    };
+    responses: { 204: unknown; 422: Schemas.HTTPValidationError };
+  };
+  export type post_Add_order_line_api_repair_orders__order_id__lines__post = {
+    method: 'POST';
+    path: '/api/repair-orders/{order_id}/lines/';
+    requestFormat: 'json';
+    parameters: {
+      path: { order_id: string };
+
+      body: Schemas.OrderLineCreate;
+    };
+    responses: { 200: Schemas.RepairOrderDetailResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type delete_Delete_order_line_api_repair_orders__order_id__lines__line_id___delete = {
+    method: 'DELETE';
+    path: '/api/repair-orders/{order_id}/lines/{line_id}/';
+    requestFormat: 'json';
+    parameters: {
+      path: { order_id: string; line_id: string };
+    };
+    responses: { 204: unknown; 422: Schemas.HTTPValidationError };
   };
   export type get_Root_api__get = {
     method: 'GET';
@@ -43,17 +489,52 @@ export namespace Endpoints {
 
 // <EndpointByMethod>
 export type EndpointByMethod = {
+  post: {
+    '/api/auth/register/': Endpoints.post_Register_api_auth_register__post;
+    '/api/auth/login/': Endpoints.post_Login_api_auth_login__post;
+    '/api/users/': Endpoints.post_Create_user_api_users__post;
+    '/api/clients/': Endpoints.post_Create_client_api_clients__post;
+    '/api/devices/': Endpoints.post_Create_device_api_devices__post;
+    '/api/services/': Endpoints.post_Create_service_api_services__post;
+    '/api/repair-orders/': Endpoints.post_Create_order_api_repair_orders__post;
+    '/api/repair-orders/{order_id}/lines/': Endpoints.post_Add_order_line_api_repair_orders__order_id__lines__post;
+  };
   get: {
-    '/api/me/': Endpoints.get_Get_current_user_info_api_me__get;
+    '/api/user/me/': Endpoints.get_Get_me_api_user_me__get;
+    '/api/users/': Endpoints.get_List_users_api_users__get;
+    '/api/clients/': Endpoints.get_List_clients_api_clients__get;
+    '/api/clients/{client_id}/': Endpoints.get_Get_client_api_clients__client_id___get;
+    '/api/devices/': Endpoints.get_List_devices_api_devices__get;
+    '/api/devices/{device_id}/': Endpoints.get_Get_device_api_devices__device_id___get;
+    '/api/services/': Endpoints.get_List_services_api_services__get;
+    '/api/services/{service_id}/': Endpoints.get_Get_service_api_services__service_id___get;
+    '/api/repair-orders/': Endpoints.get_List_orders_api_repair_orders__get;
+    '/api/repair-orders/{order_id}/': Endpoints.get_Get_order_detail_api_repair_orders__order_id___get;
     '/api/': Endpoints.get_Root_api__get;
     '/api/health/': Endpoints.get_Health_api_health__get;
+  };
+  patch: {
+    '/api/clients/{client_id}/': Endpoints.patch_Update_client_api_clients__client_id___patch;
+    '/api/devices/{device_id}/': Endpoints.patch_Update_device_api_devices__device_id___patch;
+    '/api/services/{service_id}/': Endpoints.patch_Update_service_api_services__service_id___patch;
+    '/api/repair-orders/{order_id}/': Endpoints.patch_Update_order_api_repair_orders__order_id___patch;
+  };
+  delete: {
+    '/api/clients/{client_id}/': Endpoints.delete_Delete_client_api_clients__client_id___delete;
+    '/api/devices/{device_id}/': Endpoints.delete_Delete_device_api_devices__device_id___delete;
+    '/api/services/{service_id}/': Endpoints.delete_Delete_service_api_services__service_id___delete;
+    '/api/repair-orders/{order_id}/': Endpoints.delete_Delete_order_api_repair_orders__order_id___delete;
+    '/api/repair-orders/{order_id}/lines/{line_id}/': Endpoints.delete_Delete_order_line_api_repair_orders__order_id__lines__line_id___delete;
   };
 };
 
 // </EndpointByMethod>
 
 // <EndpointByMethod.Shorthands>
+export type PostEndpoints = EndpointByMethod['post'];
 export type GetEndpoints = EndpointByMethod['get'];
+export type PatchEndpoints = EndpointByMethod['patch'];
+export type DeleteEndpoints = EndpointByMethod['delete'];
 // </EndpointByMethod.Shorthands>
 
 // <ApiClientTypes>
@@ -320,6 +801,41 @@ export class ApiClient {
     return;
   };
 
+  // <ApiClient.post>
+  post<Path extends keyof PostEndpoints, TEndpoint extends PostEndpoints[Path]>(
+    path: Path,
+    ...params: MaybeOptionalArg<
+      TEndpoint extends { parameters: infer UParams }
+        ? NotNever<UParams> extends true
+          ? UParams & {
+              overrides?: RequestInit;
+              withResponse?: false;
+              throwOnStatusError?: boolean;
+            }
+          : { overrides?: RequestInit; withResponse?: false; throwOnStatusError?: boolean }
+        : { overrides?: RequestInit; withResponse?: false; throwOnStatusError?: boolean }
+    >
+  ): Promise<Extract<InferResponseByStatus<TEndpoint, SuccessStatusCode>, { data: {} }>['data']>;
+
+  post<Path extends keyof PostEndpoints, TEndpoint extends PostEndpoints[Path]>(
+    path: Path,
+    ...params: MaybeOptionalArg<
+      TEndpoint extends { parameters: infer UParams }
+        ? NotNever<UParams> extends true
+          ? UParams & { overrides?: RequestInit; withResponse?: true; throwOnStatusError?: boolean }
+          : { overrides?: RequestInit; withResponse?: true; throwOnStatusError?: boolean }
+        : { overrides?: RequestInit; withResponse?: true; throwOnStatusError?: boolean }
+    >
+  ): Promise<SafeApiResponse<TEndpoint>>;
+
+  post<Path extends keyof PostEndpoints, _TEndpoint extends PostEndpoints[Path]>(
+    path: Path,
+    ...params: MaybeOptionalArg<any>
+  ): Promise<any> {
+    return this.request('post', path, ...params);
+  }
+  // </ApiClient.post>
+
   // <ApiClient.get>
   get<Path extends keyof GetEndpoints, TEndpoint extends GetEndpoints[Path]>(
     path: Path,
@@ -354,6 +870,76 @@ export class ApiClient {
     return this.request('get', path, ...params);
   }
   // </ApiClient.get>
+
+  // <ApiClient.patch>
+  patch<Path extends keyof PatchEndpoints, TEndpoint extends PatchEndpoints[Path]>(
+    path: Path,
+    ...params: MaybeOptionalArg<
+      TEndpoint extends { parameters: infer UParams }
+        ? NotNever<UParams> extends true
+          ? UParams & {
+              overrides?: RequestInit;
+              withResponse?: false;
+              throwOnStatusError?: boolean;
+            }
+          : { overrides?: RequestInit; withResponse?: false; throwOnStatusError?: boolean }
+        : { overrides?: RequestInit; withResponse?: false; throwOnStatusError?: boolean }
+    >
+  ): Promise<Extract<InferResponseByStatus<TEndpoint, SuccessStatusCode>, { data: {} }>['data']>;
+
+  patch<Path extends keyof PatchEndpoints, TEndpoint extends PatchEndpoints[Path]>(
+    path: Path,
+    ...params: MaybeOptionalArg<
+      TEndpoint extends { parameters: infer UParams }
+        ? NotNever<UParams> extends true
+          ? UParams & { overrides?: RequestInit; withResponse?: true; throwOnStatusError?: boolean }
+          : { overrides?: RequestInit; withResponse?: true; throwOnStatusError?: boolean }
+        : { overrides?: RequestInit; withResponse?: true; throwOnStatusError?: boolean }
+    >
+  ): Promise<SafeApiResponse<TEndpoint>>;
+
+  patch<Path extends keyof PatchEndpoints, _TEndpoint extends PatchEndpoints[Path]>(
+    path: Path,
+    ...params: MaybeOptionalArg<any>
+  ): Promise<any> {
+    return this.request('patch', path, ...params);
+  }
+  // </ApiClient.patch>
+
+  // <ApiClient.delete>
+  delete<Path extends keyof DeleteEndpoints, TEndpoint extends DeleteEndpoints[Path]>(
+    path: Path,
+    ...params: MaybeOptionalArg<
+      TEndpoint extends { parameters: infer UParams }
+        ? NotNever<UParams> extends true
+          ? UParams & {
+              overrides?: RequestInit;
+              withResponse?: false;
+              throwOnStatusError?: boolean;
+            }
+          : { overrides?: RequestInit; withResponse?: false; throwOnStatusError?: boolean }
+        : { overrides?: RequestInit; withResponse?: false; throwOnStatusError?: boolean }
+    >
+  ): Promise<Extract<InferResponseByStatus<TEndpoint, SuccessStatusCode>, { data: {} }>['data']>;
+
+  delete<Path extends keyof DeleteEndpoints, TEndpoint extends DeleteEndpoints[Path]>(
+    path: Path,
+    ...params: MaybeOptionalArg<
+      TEndpoint extends { parameters: infer UParams }
+        ? NotNever<UParams> extends true
+          ? UParams & { overrides?: RequestInit; withResponse?: true; throwOnStatusError?: boolean }
+          : { overrides?: RequestInit; withResponse?: true; throwOnStatusError?: boolean }
+        : { overrides?: RequestInit; withResponse?: true; throwOnStatusError?: boolean }
+    >
+  ): Promise<SafeApiResponse<TEndpoint>>;
+
+  delete<Path extends keyof DeleteEndpoints, _TEndpoint extends DeleteEndpoints[Path]>(
+    path: Path,
+    ...params: MaybeOptionalArg<any>
+  ): Promise<any> {
+    return this.request('delete', path, ...params);
+  }
+  // </ApiClient.delete>
 
   // <ApiClient.request>
   /**

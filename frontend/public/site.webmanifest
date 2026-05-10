@@ -1,7 +1,7 @@
 {
-  "name": "Starter Kit",
-  "short_name": "Starter Kit",
-  "description": "Базовый шаблон для создания приложений на React и FastAPI",
+  "name": "Сервис ремонта мобильных устройств",
+  "short_name": "Ремонт КП",
+  "description": "Учёт клиентов, устройств и заявок на ремонт (курсовой проект ПСП).",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

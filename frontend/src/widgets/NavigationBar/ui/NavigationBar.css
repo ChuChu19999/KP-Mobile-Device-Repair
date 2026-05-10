@@ -7,7 +7,7 @@
   background: linear-gradient(135deg, #f8faff 0%, #f0f5ff 100%);
   border-radius: 0 0 12px 12px;
   margin-top: 0;
-  margin-bottom: 0;
+  margin-bottom: 15px;
   margin-left: 0;
   margin-right: 0;
   box-shadow: 0 2px 8px rgba(44, 82, 130, 0.08);
@@ -25,17 +25,15 @@
   margin-bottom: 10px;
 }
 
-/* Стили для NavigationBar внутри Layout content */
-.layout-wrapper .content > .navigation-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  margin: 0;
+/* Offsets .layout-wrapper .content padding (16px 20px 20px). */
+.layout-wrapper .content .navigation-bar {
+  margin-top: -16px;
+  margin-left: -20px;
+  margin-right: -20px;
+  width: calc(100% + 40px);
+  max-width: none;
   border-radius: 0 0 12px 12px;
-  width: 100%;
-  z-index: 10;
-  border-top: 1px solid rgba(44, 82, 130, 0.1);
+  border-top: 1px solid rgba(44, 82, 130, 0.12);
 }
 
 .navigation-bar-left {

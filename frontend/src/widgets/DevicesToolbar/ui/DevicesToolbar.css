@@ -1,0 +1,11 @@
+.devices-toolbar {
+  margin-bottom: 16px;
+}
+
+.devices-filter-select {
+  min-width: 260px;
+}
+
+.devices-filter-input {
+  min-width: 200px;
+}

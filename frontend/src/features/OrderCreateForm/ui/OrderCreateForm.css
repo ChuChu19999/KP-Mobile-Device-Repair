@@ -1,0 +1,15 @@
+.order-create-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.order-create-page .order-create-form {
+  max-width: 560px;
+}
+
+.order-create-page .order-create-datepicker {
+  width: 100%;
+}

@@ -1,0 +1,17 @@
+.order-detail-card {
+  margin-bottom: 16px;
+}
+
+.order-lines-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.order-lines-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}

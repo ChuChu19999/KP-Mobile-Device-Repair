@@ -1,15 +1,20 @@
+from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
+from schemas.email_lab import LabEmailStr
+from schemas.enums import UserRole
 
 
 class UserResponse(BaseModel):
-    personnel_number: Optional[str] = None
-    department_number: Optional[int] = None
-    full_name: Optional[str] = None
-    ad_login: Optional[str] = None
-    email: Optional[str] = None
-    hsnils: Optional[str] = None
-    is_staff: bool = False
+    """Публичные данные пользователя для /me и списка (без пароля)."""
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    email: LabEmailStr
+    full_name: str
+    role: UserRole
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
+    last_login_at: Optional[datetime] = None
